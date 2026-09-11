@@ -21,11 +21,13 @@
    - 驗收：名單外帳號／匿名使用者不能讀寫；兩帳號不能交叉讀寫；登出／切換帳號清理狀態與過期非同步回應；保留不可變創作語言；未完成工作區明確限制使用。所需 Supabase／OAuth 設定在此票建立並驗證。
 
 2. **雲端 LLM Profile 與僅本次使用的連線測試**
+   - 進度：程式與 migration 已完成；非機密 profile 存 Supabase，Key 僅存分頁記憶體，Vercel Function 會驗證 session、allowlist、profile RLS 與代理政策。尚待真實 Vercel／Supabase／Provider 驗證。
    - Blocked by：1。
    - 交付：使用者保存非機密 Profile，在當次分頁輸入 Key，透過受保護代理完成 OpenAI-compatible 連線測試。
    - 驗收：Key 不進雲端設定、瀏覽器持久儲存、代理日誌／快取；profileId 歸屬與登入名單由後端檢查；限制 HTTPS 目標主機與路徑、重新導向、方法與大小，避免任意代理；登出失效；非機密設定跨裝置讀回。
 
 3. **Claude／Gemini／Grok 與自訂供應商連線**
+   - 進度：四種 provider 的固定路徑、認證 header、回應正規化與主機 allowlist 已完成；代理政策測試通過。錯誤 Key、429、逾時與真實供應商結果仍待外部環境驗證。
    - Blocked by：2。
    - 交付：在 Profile 中設定並測試四個必要供應商及允許主機的 OpenAI-compatible 服務。
    - 驗收：各認證格式、模型設定與回應正規化；未允許主機拒絕；無 Key、錯誤 Key、逾時、429 及截斷回應可理解且不洩漏憑證；真實連線結果和替身測試分開記錄。

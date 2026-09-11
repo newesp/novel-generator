@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { cloudClient } from './client';
+import { clearSessionKeys } from './session-key-vault';
 
 type CloudAuthStatus = 'loading' | 'signed-out' | 'allowed' | 'denied' | 'error';
 
@@ -36,6 +37,7 @@ export function CloudAuthProvider({ children }: { children: ReactNode }) {
       setUser(nextUser);
       setError(null);
       if (!nextUser) {
+        clearSessionKeys();
         setStatus('signed-out');
         return;
       }
@@ -45,6 +47,7 @@ export function CloudAuthProvider({ children }: { children: ReactNode }) {
         if (!current) return;
         setStatus(allowed ? 'allowed' : 'denied');
         if (!allowed) {
+          clearSessionKeys();
           await client.auth.signOut();
           if (!current) return;
           setUser(null);

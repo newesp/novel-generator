@@ -56,6 +56,10 @@ export const en: Catalog = {
     bookCreated: 'The book was saved to the cloud. Editing workspaces will open in a later stage.',
     libraryLoadFailed: 'Could not load the cloud library: {message}',
     libraryWriteFailed: 'Could not update the cloud library: {message}',
+    profileTitle: 'Cloud LLM profiles',
+    sessionKeyNotice: 'The API key stays only in this tab memory. Enter it again after refresh, closing the tab, or signing out.',
+    profileSaved: 'Non-secret settings were saved to the cloud.',
+    profileVerified: 'Connection succeeded: {response}',
   },
   general: {
     title: 'General Settings',

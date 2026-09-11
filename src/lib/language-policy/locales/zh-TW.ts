@@ -54,6 +54,10 @@ export const zhTW = {
     bookCreated: '書本已保存至雲端。編輯工作區會在後續階段開放。',
     libraryLoadFailed: '無法載入雲端書庫：{message}',
     libraryWriteFailed: '無法更新雲端書庫：{message}',
+    profileTitle: '雲端 LLM 設定檔',
+    sessionKeyNotice: 'API Key 只保留在目前分頁的記憶體中；重新整理、關閉分頁或登出後需重新輸入。',
+    profileSaved: '非機密設定已保存至雲端。',
+    profileVerified: '連線成功：{response}',
   },
   general: {
     title: '一般設定',

@@ -7,6 +7,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { useProjectStore } from '../../stores/projectStore';
 import { useUIStore } from '../../stores/uiStore';
 import { Button } from '../common/Button';
+import { clearSessionKeys } from '../../lib/cloud/session-key-vault';
 
 export function CloudAuthGate({ children }: { children: ReactNode }) {
   const { status, user, error, signInWithGoogle, signOut } = useCloudAuth();
@@ -50,6 +51,7 @@ export function CloudAuthGate({ children }: { children: ReactNode }) {
   }
 
   const handleSignOut = async () => {
+    clearSessionKeys();
     await signOut();
     useProjectStore.setState({ books: [], project: null, chapters: [], characters: [], currentChapterVersions: [] });
     useUIStore.getState().setView('home');

@@ -27,6 +27,7 @@ import { isLLMProfileReferencedByActiveRun } from '../lib/multi-agent/run-manage
 import { buildLivePromptVars } from '../lib/prompt-preview';
 import { storage } from '../lib/storage';
 import { isCloudMode } from '../lib/cloud/config';
+import { CloudLLMSettingsModal } from './cloud/CloudLLMSettingsModal';
 import { errorMessage } from '../lib/error-message';
 import { saveJsonFile } from '../lib/file-export';
 import {
@@ -119,6 +120,7 @@ export function Toolbar({ variant = 'classic' }: ToolbarProps) {
   const [showBackupModal, setShowBackupModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
+  const [showCloudSettingsModal, setShowCloudSettingsModal] = useState(false);
   const [activePrefsTab, setActivePrefsTab] = useState<PrefsTab>('general');
   const [draftGeneral, setDraftGeneral] = useState<GeneralPrefs>(generalPrefs);
   const [draftProfiles, setDraftProfiles] = useState<LLMProfile[]>(llmProfiles);
@@ -381,9 +383,16 @@ export function Toolbar({ variant = 'classic' }: ToolbarProps) {
             </Button>
           </>
         )}
+        {cloudLibraryOnly && (
+          <Button variant="secondary" onClick={() => setShowCloudSettingsModal(true)}>
+            {variant === 'workspace' && <Settings size={15} />}
+            {variant === 'workspace' ? t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale) : `⚙️ ${t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale)}`}
+          </Button>
+        )}
       </div>
 
       <BackupModal open={showBackupModal} onClose={() => setShowBackupModal(false)} />
+      <CloudLLMSettingsModal open={showCloudSettingsModal} onClose={() => setShowCloudSettingsModal(false)} />
       <GlobalSearchModal open={showSearchModal} onClose={() => setShowSearchModal(false)} />
       {project && (
         <BookExportModal

@@ -1,5 +1,16 @@
 # 開發日誌
 
+## 2026-09-11 - 完成雲端 LLM 設定與四供應商連線測試切片
+
+- 新增依使用者隔離的 Supabase `llm_profiles`，只同步 provider、端點、模型與生成參數；資料表沒有 API key 欄位。
+- 新增分頁記憶體 key vault，重新整理、關閉分頁、登出、session 失效或 allowlist 拒絕後需重新輸入 Key。
+- 新增受 Supabase session 保護的 Vercel Function；後端重新讀取使用者自己的 profile，限制 POST、HTTPS、精確主機 allowlist、固定 provider 路徑、重新導向、輸入／輸出大小、逾時與快取。
+- 雲端設定頁可保存非機密 profile 並測試 OpenAI-compatible、Grok、Anthropic Claude 與 Google Gemini。尚未在真實 Vercel／Supabase 或付費 Provider Key 上驗證。
+
+**Verification**
+- `npm exec vitest run -- src/lib/cloud/proxy-policy.test.ts src/lib/cloud/cloud-project-store.test.ts` 通過（9 tests）。
+- `npx tsc -b` 通過，包含新增的 `api/` Vercel Function。
+
 ## 2026-09-11 - 完成雲端登入與書庫第一個程式切片
 
 - 新增 Supabase Google OAuth gate、指定帳號 allowlist hook、即時 allowlist 檢查，以及每位使用者隔離的書本資料表與 RLS。
