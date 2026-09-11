@@ -1,5 +1,15 @@
 # 開發日誌
 
+## 2026-09-11 - 完成本機加密記住雲端 Provider Key
+
+- 雲端 LLM 設定可選用解鎖密碼，透過 PBKDF2-SHA-256 600,000 次派生 AES-256-GCM 金鑰，只將 salt、IV 與密文存於目前瀏覽器。
+- 加密驗證資料綁定 Google user ID 與 profile ID；密碼不保存、不送後端，重新整理後回到鎖定狀態。
+- 支援解鎖、刪除與重新設定；錯誤密碼不會覆寫既有密文，登出仍清空記憶體中的明文 Key。
+
+**Verification**
+- `npm exec vitest run -- src/lib/cloud/encrypted-key-store.test.ts src/lib/cloud/proxy-policy.test.ts` 通過（9 tests）。
+- `npx tsc -b` 通過。
+
 ## 2026-09-11 - 新增每日 Supabase 健康檢查
 
 - 新增每日一次的 Vercel Cron 與 `CRON_SECRET` 驗證；健康端點只透過 server-only Supabase secret key 呼叫專用 RPC。

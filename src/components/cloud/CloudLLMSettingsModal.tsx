@@ -11,6 +11,14 @@ import {
   type CloudLLMProfile,
 } from '../../lib/cloud/llm-profiles';
 import { deleteSessionKey, getSessionKey, setSessionKey } from '../../lib/cloud/session-key-vault';
+import {
+  decryptApiKey,
+  deleteEncryptedApiKey,
+  encryptApiKey,
+  loadEncryptedApiKey,
+  saveEncryptedApiKey,
+} from '../../lib/cloud/encrypted-key-store';
+import { useCloudAuth } from '../../lib/cloud/auth';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
@@ -36,10 +44,13 @@ function newProfile(): CloudLLMProfile {
 
 export function CloudLLMSettingsModal({ open, onClose }: Props) {
   const locale = useSettingsStore((state) => state.generalPrefs.interfaceLocale);
+  const { user } = useCloudAuth();
   const [profiles, setProfiles] = useState<CloudLLMProfile[]>([]);
   const [selectedId, setSelectedId] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [busy, setBusy] = useState(false);
+  const [password, setPassword] = useState('');
+  const [hasEncryptedKey, setHasEncryptedKey] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const selected = useMemo(
     () => profiles.find((profile) => profile.id === selectedId) ?? null,
@@ -56,10 +67,11 @@ export function CloudLLMSettingsModal({ open, onClose }: Props) {
         setProfiles(next);
         setSelectedId(next[0].id);
         setApiKey(getSessionKey(next[0].id));
+        setHasEncryptedKey(Boolean(user && loadEncryptedApiKey(user.id, next[0].id)));
       })
       .catch((error) => setMessage({ ok: false, text: error instanceof Error ? error.message : String(error) }))
       .finally(() => setBusy(false));
-  }, [open]);
+  }, [open, user]);
 
   const updateSelected = (patch: Partial<CloudLLMProfile>) => {
     if (!selected) return;
@@ -69,6 +81,8 @@ export function CloudLLMSettingsModal({ open, onClose }: Props) {
   const select = (profileId: string) => {
     setSelectedId(profileId);
     setApiKey(getSessionKey(profileId));
+    setHasEncryptedKey(Boolean(user && loadEncryptedApiKey(user.id, profileId)));
+    setPassword('');
     setMessage(null);
   };
 
@@ -114,6 +128,7 @@ export function CloudLLMSettingsModal({ open, onClose }: Props) {
     try {
       await deleteCloudLLMProfile(selected.id);
       deleteSessionKey(selected.id);
+      if (user) deleteEncryptedApiKey(user.id, selected.id);
       const remaining = profiles.filter((profile) => profile.id !== selected.id);
       const next = remaining.length > 0 ? remaining : [newProfile()];
       setProfiles(next);
@@ -123,6 +138,50 @@ export function CloudLLMSettingsModal({ open, onClose }: Props) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const remember = async () => {
+    if (!selected || !user) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const encrypted = await encryptApiKey(password, user.id, selected.id, apiKey);
+      saveEncryptedApiKey(user.id, selected.id, encrypted);
+      setHasEncryptedKey(true);
+      setPassword('');
+      setMessage({ ok: true, text: t('cloud.keyRemembered', undefined, locale) });
+    } catch (error) {
+      setMessage({ ok: false, text: error instanceof Error ? error.message : String(error) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const unlock = async () => {
+    if (!selected || !user) return;
+    const encrypted = loadEncryptedApiKey(user.id, selected.id);
+    if (!encrypted) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const unlocked = await decryptApiKey(encrypted, password, user.id, selected.id);
+      setSessionKey(selected.id, unlocked);
+      setApiKey(unlocked);
+      setPassword('');
+      setMessage({ ok: true, text: t('cloud.keyUnlocked', undefined, locale) });
+    } catch {
+      setMessage({ ok: false, text: t('cloud.keyUnlockFailed', undefined, locale) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const forget = () => {
+    if (!selected || !user) return;
+    deleteEncryptedApiKey(user.id, selected.id);
+    setHasEncryptedKey(false);
+    setPassword('');
+    setMessage({ ok: true, text: t('cloud.keyForgotten', undefined, locale) });
   };
 
   return (
@@ -171,6 +230,19 @@ export function CloudLLMSettingsModal({ open, onClose }: Props) {
               }}
             />
             <p className="cloud-key-note">{t('cloud.sessionKeyNotice', undefined, locale)}</p>
+            <div className="cloud-key-lock">
+              <Input
+                label={t('cloud.unlockPassword', undefined, locale)}
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+              <div className="cloud-profile-actions">
+                {hasEncryptedKey && <Button variant="secondary" onClick={() => void unlock()} disabled={busy || !password}>{t('cloud.unlockKey', undefined, locale)}</Button>}
+                <Button variant="secondary" onClick={() => void remember()} disabled={busy || !password || !apiKey}>{t('cloud.rememberKey', undefined, locale)}</Button>
+                {hasEncryptedKey && <Button variant="secondary" onClick={forget} disabled={busy}>{t('cloud.forgetKey', undefined, locale)}</Button>}
+              </div>
+            </div>
             <div className="cloud-profile-actions">
               <Button variant="secondary" onClick={() => void save()} disabled={busy}>{t('common.save', undefined, locale)}</Button>
               <Button variant="primary" onClick={() => void verify()} disabled={busy}>{t('prefsLlm.verify', undefined, locale)}</Button>

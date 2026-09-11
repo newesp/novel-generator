@@ -1932,6 +1932,7 @@ input:focus, select:focus, textarea:focus {
 .cloud-profile-selector select { flex: 1; }
 .cloud-key-note { margin: -4px 0 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.5; }
 .cloud-profile-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.cloud-key-lock { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; }
 .cloud-profile-ok { color: var(--success, #22c55e); font-size: 13px; }
 
 @media (max-width: 640px) {
