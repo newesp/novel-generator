@@ -1,5 +1,11 @@
 # 開發日誌
 
+## 2026-09-11 - 記錄雲端 Web 版第一輪開發決策
+
+- 新增雲端／本機書庫術語、Vercel＋Supabase 線上保存與 JSON 手動搬移 ADR。
+- 新增 `specs/cloud-web-discovery.md`，記錄公開 Google 登入、文字版範圍、已確認決策與未決訪談事項，供後續 skills 接續。
+- 目前僅文件規劃，尚未實作或部署；已交叉檢查 package.json、資料型別、儲存介面與 LLM／設定實作，未執行 tsc。
+
 ## 2026-09-10 - 在 README 新增技術棧總表
 
 - 在繁中與英文 `README.md` 及 `README.en.md` 新增「技術棧（Tech Stack）」區塊，詳細列出前端框架、建構工具、狀態管理、UI 與樣式、桌面端核心、雙引擎儲存層、全文檢索、多媒體 Sidecar、LLM/Multi-Agent 引擎及測試品管工具。
