@@ -1,5 +1,14 @@
 # 開發日誌
 
+## 2026-09-11 - 新增每日 Supabase 健康檢查
+
+- 新增每日一次的 Vercel Cron 與 `CRON_SECRET` 驗證；健康端點只透過 server-only Supabase secret key 呼叫專用 RPC。
+- 健康檢查讀取固定單列狀態，不寫入假活動、不讀小說與 LLM API key；文件保留 Free 方案仍可能暫停的限制。
+- 尚未在正式 Vercel 確認排程執行，也尚未完成票 12 的前端離線草稿與重試體驗。
+
+**Verification**
+- `npx tsc -b` 通過，包含 `/api/health`。
+
 ## 2026-09-11 - 完成雲端 LLM 設定與四供應商連線測試切片
 
 - 新增依使用者隔離的 Supabase `llm_profiles`，只同步 provider、端點、模型與生成參數；資料表沒有 API key 欄位。
