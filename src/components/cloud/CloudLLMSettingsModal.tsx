@@ -123,6 +123,7 @@ export function CloudLLMSettingsModal({ open, onClose }: Props) {
 
   const remove = async () => {
     if (!selected) return;
+    if (!confirm(t('prefsLlm.deleteConfirm', { name: selected.name }, locale))) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -197,7 +198,14 @@ export function CloudLLMSettingsModal({ open, onClose }: Props) {
             {profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
           </select>
           <Button variant="secondary" size="sm" onClick={add} disabled={busy}><Plus size={15} /> {t('prefsLlm.addProfile', undefined, locale)}</Button>
-          <Button variant="secondary" size="sm" onClick={() => void remove()} disabled={busy}><Trash2 size={15} /></Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void remove()}
+            disabled={busy}
+            title={t('common.delete', undefined, locale)}
+            aria-label={t('common.delete', undefined, locale)}
+          ><Trash2 size={15} /></Button>
         </div>
         {selected && (
           <>
@@ -221,6 +229,14 @@ export function CloudLLMSettingsModal({ open, onClose }: Props) {
             <Input label={t('prefsLlm.baseUrl', undefined, locale)} value={selected.baseUrl} onChange={(event) => updateSelected({ baseUrl: event.target.value })} />
             <Input label={t('prefsLlm.model', undefined, locale)} value={selected.model} onChange={(event) => updateSelected({ model: event.target.value })} />
             <Input
+              label={t('prefsLlm.timeout', undefined, locale)}
+              type="number"
+              min="30"
+              max="300"
+              value={String(selected.timeoutSec)}
+              onChange={(event) => updateSelected({ timeoutSec: Math.max(30, Math.min(300, Number(event.target.value) || 30)) })}
+            />
+            <Input
               label="API Key"
               type="password"
               value={apiKey}
@@ -238,14 +254,14 @@ export function CloudLLMSettingsModal({ open, onClose }: Props) {
                 onChange={(event) => setPassword(event.target.value)}
               />
               <div className="cloud-profile-actions">
-                {hasEncryptedKey && <Button variant="secondary" onClick={() => void unlock()} disabled={busy || !password}>{t('cloud.unlockKey', undefined, locale)}</Button>}
-                <Button variant="secondary" onClick={() => void remember()} disabled={busy || !password || !apiKey}>{t('cloud.rememberKey', undefined, locale)}</Button>
+                {hasEncryptedKey && <Button variant="secondary" onClick={() => void unlock()} disabled={busy || !password} title={!password ? t('cloud.passwordRequired', undefined, locale) : undefined}>{t('cloud.unlockKey', undefined, locale)}</Button>}
+                <Button variant="secondary" onClick={() => void remember()} disabled={busy || !password || !apiKey} title={!password || !apiKey ? t('cloud.keyAndPasswordRequired', undefined, locale) : undefined}>{t('cloud.rememberKey', undefined, locale)}</Button>
                 {hasEncryptedKey && <Button variant="secondary" onClick={forget} disabled={busy}>{t('cloud.forgetKey', undefined, locale)}</Button>}
               </div>
             </div>
             <div className="cloud-profile-actions">
               <Button variant="secondary" onClick={() => void save()} disabled={busy}>{t('common.save', undefined, locale)}</Button>
-              <Button variant="primary" onClick={() => void verify()} disabled={busy}>{t('prefsLlm.verify', undefined, locale)}</Button>
+              <Button variant="primary" onClick={() => void verify()} disabled={busy || !apiKey} title={!apiKey ? t('cloud.keyRequired', undefined, locale) : undefined}>{t('prefsLlm.verify', undefined, locale)}</Button>
             </div>
           </>
         )}

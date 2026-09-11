@@ -31,8 +31,10 @@ export function CloudAuthProvider({ children }: { children: ReactNode }) {
     const client = cloudClient;
     if (!client) return;
     let current = true;
+    let sessionRevision = 0;
 
     const applySession = async (nextUser: User | null) => {
+      const revision = ++sessionRevision;
       if (!current) return;
       setUser(nextUser);
       setError(null);
@@ -44,17 +46,13 @@ export function CloudAuthProvider({ children }: { children: ReactNode }) {
       setStatus('loading');
       try {
         const allowed = await isAllowed();
-        if (!current) return;
+        if (!current || revision !== sessionRevision) return;
         setStatus(allowed ? 'allowed' : 'denied');
         if (!allowed) {
           clearSessionKeys();
-          await client.auth.signOut();
-          if (!current) return;
-          setUser(null);
-          setStatus('denied');
         }
       } catch (reason) {
-        if (!current) return;
+        if (!current || revision !== sessionRevision) return;
         setError(reason instanceof Error ? reason.message : String(reason));
         setStatus('error');
       }

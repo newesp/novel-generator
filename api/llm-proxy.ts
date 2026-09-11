@@ -15,6 +15,32 @@ function reject(res: VercelResponse, status: number, error: string) {
   return res.status(status).json({ error });
 }
 
+async function readLimitedBody(response: Response): Promise<Uint8Array> {
+  const declared = Number(response.headers.get('content-length') ?? 0);
+  if (declared > MAX_RESPONSE_BYTES) throw new Error('response-too-large');
+  if (!response.body) return new Uint8Array();
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_RESPONSE_BYTES) {
+      await reader.cancel();
+      throw new Error('response-too-large');
+    }
+    chunks.push(value);
+  }
+  const result = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    result.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return result;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return reject(res, 405, 'Method not allowed.');
@@ -48,7 +74,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const { data: profile, error: profileError } = await supabase
     .from('llm_profiles')
-    .select('id, provider, base_url, model')
+    .select('id, provider, base_url, model, timeout_sec')
     .eq('id', body.profileId)
     .single();
   if (profileError || !profile) return reject(res, 404, 'Profile was not found.');
@@ -69,7 +95,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30_000);
+  const timeoutMs = Math.max(30, Math.min(300, Number(profile.timeout_sec) || 30)) * 1000;
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const provider = profile.provider as CloudProxyProvider;
     const headers: Record<string, string> = { 'content-type': 'application/json' };
@@ -109,14 +136,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (upstream.status >= 300 && upstream.status < 400) {
       return reject(res, 502, 'Provider redirects are not allowed.');
     }
-    const bytes = new Uint8Array(await upstream.arrayBuffer());
-    if (bytes.byteLength > MAX_RESPONSE_BYTES) return reject(res, 502, 'Provider response is too large.');
+    const bytes = await readLimitedBody(upstream);
     if (!upstream.ok) return reject(res, 502, `Provider rejected the connection (${upstream.status}).`);
     const payload = JSON.parse(new TextDecoder().decode(bytes)) as {
-      choices?: Array<{ message?: { content?: string } }>;
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
+      candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }>;
       content?: Array<{ type?: string; text?: string }>;
+      stop_reason?: string;
     };
+    const finishReason = provider === 'google'
+      ? payload.candidates?.[0]?.finishReason
+      : provider === 'anthropic'
+      ? payload.stop_reason
+      : payload.choices?.[0]?.finish_reason;
+    const truncated = provider === 'google'
+      ? finishReason !== undefined && finishReason !== 'STOP'
+      : provider === 'anthropic'
+      ? finishReason === 'max_tokens'
+      : finishReason === 'length';
+    if (truncated) return reject(res, 502, `Provider response was truncated (${finishReason}).`);
     const text = provider === 'google'
       ? payload.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('')
       : provider === 'anthropic'
@@ -125,7 +163,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (typeof text !== 'string') return reject(res, 502, 'Provider returned an invalid response.');
     return res.status(200).json({ text: text.slice(0, 200) });
   } catch (error) {
-    const message = error instanceof DOMException && error.name === 'AbortError'
+    const message = error instanceof Error && error.message === 'response-too-large'
+      ? 'Provider response is too large.'
+      : error instanceof DOMException && error.name === 'AbortError'
       ? 'Provider request timed out.'
       : 'Provider connection failed.';
     return reject(res, 502, message);

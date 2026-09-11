@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useProjectStore } from '../../stores/projectStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -24,12 +24,23 @@ export function HomePage() {
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<{ id: string; title: string } | null>(null);
   const [cloudMessage, setCloudMessage] = useState<string | null>(null);
+  const [cloudLibraryState, setCloudLibraryState] = useState<'loading' | 'ready' | 'error'>('loading');
+
+  const loadLibrary = useCallback(async () => {
+    setCloudLibraryState('loading');
+    try {
+      await loadAllBooks();
+      setCloudLibraryState('ready');
+      setCloudMessage(null);
+    } catch (error) {
+      setCloudLibraryState('error');
+      setCloudMessage(t('cloud.libraryLoadFailed', { message: error instanceof Error ? error.message : String(error) }, locale));
+    }
+  }, [loadAllBooks, locale]);
 
   useEffect(() => {
-    void loadAllBooks().catch((error) => {
-      setCloudMessage(t('cloud.libraryLoadFailed', { message: error instanceof Error ? error.message : String(error) }, locale));
-    });
-  }, [loadAllBooks, locale]);
+    void loadLibrary();
+  }, [loadLibrary]);
 
   // Compute word counts for each book
   useEffect(() => {
@@ -113,11 +124,16 @@ export function HomePage() {
         <div className="cloud-library-banner" role="status">
           <strong>{t('cloud.libraryBetaTitle', undefined, locale)}</strong>
           <span>{cloudMessage ?? t('cloud.libraryOnlyNotice', undefined, locale)}</span>
+          {cloudLibraryState === 'error' && <Button size="sm" variant="secondary" onClick={() => void loadLibrary()}>{t('cloud.retry', undefined, locale)}</Button>}
         </div>
       )}
 
       {/* Book grid */}
-      {books.length === 0 ? (
+      {cloudLibraryOnly && cloudLibraryState === 'loading' ? (
+        <div className="home-empty"><div className="home-empty-text">{t('common.loading', undefined, locale)}</div></div>
+      ) : cloudLibraryOnly && cloudLibraryState === 'error' ? (
+        <div className="home-empty"><div className="home-empty-text">{t('cloud.libraryUnavailable', undefined, locale)}</div></div>
+      ) : books.length === 0 ? (
         <div className="home-empty">
           <div className="home-empty-icon">📚</div>
           <div className="home-empty-text">{t('home.noBooksDesc', undefined, locale)}</div>

@@ -96,6 +96,24 @@ create table public.projects (
 );
 
 create index projects_user_updated_idx on public.projects (user_id, updated_at_ms desc);
+
+create or replace function public.prevent_project_language_change()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.writing_language is distinct from old.writing_language then
+    raise exception 'writing_language is immutable';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger projects_immutable_writing_language
+before update on public.projects
+for each row execute function public.prevent_project_language_change();
+
 alter table public.projects enable row level security;
 grant select, insert, update, delete on table public.projects to authenticated;
 

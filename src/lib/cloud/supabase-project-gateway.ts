@@ -53,7 +53,6 @@ function toPatch(patch: Partial<Project>): Partial<ProjectRow> {
   if (patch.worldSetting !== undefined) row.world_setting = patch.worldSetting;
   if (patch.mainPlot !== undefined) row.main_plot = patch.mainPlot;
   if (patch.chapterOutline !== undefined) row.chapter_outline = patch.chapterOutline;
-  if (patch.writingLanguage !== undefined) row.writing_language = patch.writingLanguage;
   if (patch.createdAt !== undefined) row.created_at_ms = patch.createdAt;
   if (patch.updatedAt !== undefined) row.updated_at_ms = patch.updatedAt;
   return row;

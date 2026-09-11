@@ -66,6 +66,11 @@ export const zhTW = {
     keyUnlocked: 'API Key 已解鎖至目前分頁。',
     keyUnlockFailed: '解鎖失敗；密碼錯誤或密文已損壞。原有密文未變更。',
     keyForgotten: '此設定檔的本機密文已刪除。',
+    retry: '重試',
+    libraryUnavailable: '雲端書庫暫時無法使用；既有畫面資料已保留。',
+    passwordRequired: '請先輸入本機解鎖密碼。',
+    keyAndPasswordRequired: '請先輸入 API Key 與本機解鎖密碼。',
+    keyRequired: '請先輸入 API Key。',
   },
   general: {
     title: '一般設定',

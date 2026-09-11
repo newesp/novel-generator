@@ -68,6 +68,11 @@ export const en: Catalog = {
     keyUnlocked: 'The API key is unlocked for this tab.',
     keyUnlockFailed: 'Unlock failed. The password is wrong or the ciphertext is damaged; the saved value was not changed.',
     keyForgotten: 'The local ciphertext for this profile was deleted.',
+    retry: 'Retry',
+    libraryUnavailable: 'The cloud library is temporarily unavailable. Existing on-screen data was kept.',
+    passwordRequired: 'Enter the local unlock password first.',
+    keyAndPasswordRequired: 'Enter both the API key and local unlock password first.',
+    keyRequired: 'Enter an API key first.',
   },
   general: {
     title: 'General Settings',

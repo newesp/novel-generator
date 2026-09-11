@@ -1,5 +1,16 @@
 # 開發日誌
 
+## 2026-09-12 - 修正雲端基礎 review 缺口
+
+- 以資料庫 trigger 與 client mapping 雙重禁止修改書本創作語言；加入 auth session revision，避免舊的 allowlist 回應在登出或切換帳號後重新放行 UI。
+- 雲端書庫載入失敗改為保留現有畫面資料、顯示不可用狀態與重試按鈕，不再誤顯示空書庫。
+- LLM 代理改為串流計數後限制 1 MiB 回應，套用 profile timeout，並辨識 OpenAI／Grok、Claude、Gemini 的截斷結束原因。
+- 雲端 profile 刪除加入確認，圖示按鈕補上可及名稱，disabled 的 Key 操作補上原因提示。
+
+**Verification**
+- `npm exec vitest run -- src/lib/cloud/encrypted-key-store.test.ts src/lib/cloud/proxy-policy.test.ts src/lib/cloud/cloud-project-store.test.ts` 通過（10 tests）。
+- `npx tsc -b` 通過。
+
 ## 2026-09-11 - 完成本機加密記住雲端 Provider Key
 
 - 雲端 LLM 設定可選用解鎖密碼，透過 PBKDF2-SHA-256 600,000 次派生 AES-256-GCM 金鑰，只將 salt、IV 與密文存於目前瀏覽器。
