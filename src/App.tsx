@@ -25,6 +25,7 @@ import { useSettingsStore } from './stores/settingsStore';
 import { setDocumentLocale, t } from './lib/language-policy';
 import { initializeGenerationOrchestrator } from './lib/multi-agent/orchestrator';
 import { isTauri } from './lib/platform';
+import { isCloudMode } from './lib/cloud/config';
 
 type WorkspaceName = 'outline' | 'characters' | 'chapters' | 'wiki' | 'scene' | 'comic' | 'video';
 
@@ -68,6 +69,7 @@ export default function App() {
   }, [chapters, selectedChapterId, setSelectedChapterId]);
 
   useEffect(() => {
+    if (isCloudMode()) return;
     void initializeGenerationOrchestrator().catch((error) => {
       console.error('[multi-agent] startup recovery failed', error);
     });

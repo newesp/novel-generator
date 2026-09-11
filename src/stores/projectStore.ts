@@ -8,6 +8,7 @@ import { summarySlugForChapter } from '../lib/wiki-summary-quality';
 
 import { useSettingsStore } from './settingsStore';
 import type { WritingLanguage } from '../lib/language-policy';
+import { isCloudMode } from '../lib/cloud/config';
 
 export function normalizeProjectLanguage(project: Project): Project {
   return {
@@ -92,21 +93,24 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   },
 
   deleteProject: async (id) => {
-    // Delete all related data
-    const chaptersOfProject = await storage.chapters.listByProject(id, { sorted: false });
-    const chapterIds = chaptersOfProject.map((c) => c.id);
-    await storage.versions.deleteByChapters(chapterIds);
-    await storage.chapters.deleteByProject(id);
-    await storage.characters.deleteByProject(id);
-    await storage.wikiPages.deleteByBook(id);
-    await storage.wikiLog.deleteByBook(id);
-    const comicsOfProject = (await storage.comics.listAll()).filter((comic) => comic.projectId === id);
-    for (const comic of comicsOfProject) {
-      await storage.comicPanels.deleteByComic(comic.id);
+    if (!isCloudMode()) {
+      // Related collections remain local until their cloud slices are implemented.
+      // A cloud book id must never authorize deletion of local-only data.
+      const chaptersOfProject = await storage.chapters.listByProject(id, { sorted: false });
+      const chapterIds = chaptersOfProject.map((c) => c.id);
+      await storage.versions.deleteByChapters(chapterIds);
+      await storage.chapters.deleteByProject(id);
+      await storage.characters.deleteByProject(id);
+      await storage.wikiPages.deleteByBook(id);
+      await storage.wikiLog.deleteByBook(id);
+      const comicsOfProject = (await storage.comics.listAll()).filter((comic) => comic.projectId === id);
+      for (const comic of comicsOfProject) {
+        await storage.comicPanels.deleteByComic(comic.id);
+      }
+      await storage.comics.deleteByProject(id);
+      await storage.mediaAssets.deleteByProject(id);
+      await storage.sceneVisuals.deleteByProject(id);
     }
-    await storage.comics.deleteByProject(id);
-    await storage.mediaAssets.deleteByProject(id);
-    await storage.sceneVisuals.deleteByProject(id);
     await storage.projects.delete(id);
 
     // Update state

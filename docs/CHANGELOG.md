@@ -1,5 +1,16 @@
 # 開發日誌
 
+## 2026-09-11 - 完成雲端登入與書庫第一個程式切片
+
+- 新增 Supabase Google OAuth gate、指定帳號 allowlist hook、即時 allowlist 檢查，以及每位使用者隔離的書本資料表與 RLS。
+- 透過既有 `StorageAdapter` 替換雲端模式的書本 store；Web 可建立、列出、重命名與刪除雲端書本，桌面版仍使用 SQLite，本機 Web 模式仍使用 IndexedDB。
+- 未完成的編輯工作區、備份與本機 API key 設定在雲端模式明確關閉，避免把雲端書本內容誤存本機；登出會清除書庫狀態。
+- 新增 `.env.example`、Supabase migration 與人工設定說明。尚未套用至真實 Supabase／Google OAuth／Vercel，因此真實登入、跨裝置及兩帳號權限仍未驗證。
+
+**Verification**
+- `npm exec vitest run -- src/lib/cloud/cloud-project-store.test.ts` 通過（1 test）。
+- `npx tsc -b` 通過。
+
 ## 2026-09-11 - 提出雲端 Web 版垂直 tickets 拆分
 
 - 依 to-tickets 將已確認對話拆為 12 個可展示的完整流程，列出真正阻擋依賴、驗收重點與免費方案限制。

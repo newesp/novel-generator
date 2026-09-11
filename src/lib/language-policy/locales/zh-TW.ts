@@ -43,6 +43,18 @@ export const zhTW = {
   localAi: {
     cancelled: '已停止請求；Provider 仍可能已計費',
   },
+  cloud: {
+    signInTitle: '登入雲端書庫',
+    signInDescription: '使用已獲准的 Google 帳號登入，跨裝置存取你的小說。',
+    signInWithGoogle: '使用 Google 登入',
+    signOut: '登出',
+    notAllowed: '這個 Google 帳號未列入使用名單。',
+    libraryBetaTitle: '雲端書庫測試版',
+    libraryOnlyNotice: '目前已開放書本建立、重命名與刪除；編輯工作區會在後續階段開放。',
+    bookCreated: '書本已保存至雲端。編輯工作區會在後續階段開放。',
+    libraryLoadFailed: '無法載入雲端書庫：{message}',
+    libraryWriteFailed: '無法更新雲端書庫：{message}',
+  },
   general: {
     title: '一般設定',
     interfaceLocale: '介面語系 (Interface Language)',

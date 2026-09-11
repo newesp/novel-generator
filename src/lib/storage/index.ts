@@ -11,9 +11,22 @@ import type { StorageAdapter } from './types';
 import { dexieAdapter } from './dexie-adapter';
 import { tauriSqliteAdapter } from './tauri-sqlite-adapter';
 import { isTauri } from '../platform';
+import { cloudClient } from '../cloud/client';
+import { createCloudProjectStore } from '../cloud/cloud-project-store';
+import { createSupabaseProjectGateway } from '../cloud/supabase-project-gateway';
+
+const cloudProjectStore = cloudClient
+  ? createCloudProjectStore(createSupabaseProjectGateway(cloudClient))
+  : null;
 
 function pickAdapter(): StorageAdapter {
-  return isTauri() ? tauriSqliteAdapter : dexieAdapter;
+  if (isTauri()) return tauriSqliteAdapter;
+  if (cloudProjectStore) {
+    // Expand phase: ticket 1 moves only the book collection to Supabase.
+    // Cloud UI gates the editor until its dependent collections move in later slices.
+    return { ...dexieAdapter, projects: cloudProjectStore };
+  }
+  return dexieAdapter;
 }
 
 export const storage: StorageAdapter = pickAdapter();

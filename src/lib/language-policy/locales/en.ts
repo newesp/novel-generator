@@ -45,6 +45,18 @@ export const en: Catalog = {
   localAi: {
     cancelled: 'Request stopped; the provider may still have charged for it.',
   },
+  cloud: {
+    signInTitle: 'Sign in to your cloud library',
+    signInDescription: 'Use an approved Google account to access your novels across devices.',
+    signInWithGoogle: 'Sign in with Google',
+    signOut: 'Sign out',
+    notAllowed: 'This Google account is not on the access list.',
+    libraryBetaTitle: 'Cloud library preview',
+    libraryOnlyNotice: 'Book creation, rename, and deletion are available now. Editing workspaces will open in later stages.',
+    bookCreated: 'The book was saved to the cloud. Editing workspaces will open in a later stage.',
+    libraryLoadFailed: 'Could not load the cloud library: {message}',
+    libraryWriteFailed: 'Could not update the cloud library: {message}',
+  },
   general: {
     title: 'General Settings',
     interfaceLocale: 'Interface Language',

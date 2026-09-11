@@ -26,6 +26,7 @@ import { renderTemplate } from '../lib/prompt-template';
 import { isLLMProfileReferencedByActiveRun } from '../lib/multi-agent/run-manager';
 import { buildLivePromptVars } from '../lib/prompt-preview';
 import { storage } from '../lib/storage';
+import { isCloudMode } from '../lib/cloud/config';
 import { errorMessage } from '../lib/error-message';
 import { saveJsonFile } from '../lib/file-export';
 import {
@@ -107,6 +108,7 @@ interface ToolbarProps {
 }
 
 export function Toolbar({ variant = 'classic' }: ToolbarProps) {
+  const cloudLibraryOnly = isCloudMode();
   const { project, chapters } = useProjectStore();
   const { view, setView, settingsFocusTab, settingsFocusVersion } = useUIStore();
   const {
@@ -367,14 +369,18 @@ export function Toolbar({ variant = 'classic' }: ToolbarProps) {
               : `📤 ${t('common.export', undefined, generalPrefs.interfaceLocale)}`}
           </Button>
         )}
-        <Button variant="secondary" onClick={() => setShowBackupModal(true)}>
-          {variant === 'workspace' && <Archive size={15} />}
-          {variant === 'workspace' ? t('toolbar.backupShort', undefined, generalPrefs.interfaceLocale) : `💾 ${t('toolbar.backupShort', undefined, generalPrefs.interfaceLocale)}`}
-        </Button>
-        <Button variant="secondary" onClick={() => openPrefs()}>
-          {variant === 'workspace' && <Settings size={15} />}
-          {variant === 'workspace' ? t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale) : `⚙️ ${t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale)}`}
-        </Button>
+        {!cloudLibraryOnly && (
+          <>
+            <Button variant="secondary" onClick={() => setShowBackupModal(true)}>
+              {variant === 'workspace' && <Archive size={15} />}
+              {variant === 'workspace' ? t('toolbar.backupShort', undefined, generalPrefs.interfaceLocale) : `💾 ${t('toolbar.backupShort', undefined, generalPrefs.interfaceLocale)}`}
+            </Button>
+            <Button variant="secondary" onClick={() => openPrefs()}>
+              {variant === 'workspace' && <Settings size={15} />}
+              {variant === 'workspace' ? t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale) : `⚙️ ${t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale)}`}
+            </Button>
+          </>
+        )}
       </div>
 
       <BackupModal open={showBackupModal} onClose={() => setShowBackupModal(false)} />

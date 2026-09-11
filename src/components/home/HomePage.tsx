@@ -10,25 +10,30 @@ import { Modal } from '../common/Modal';
 import { Input } from '../common/Input';
 
 import { t, type WritingLanguage } from '../../lib/language-policy';
+import { isCloudMode } from '../../lib/cloud/config';
 
 export function HomePage() {
   const { books, loadAllBooks, loadProject, loadChapters, loadCharacters, createProject, deleteProject, updateProject } = useProjectStore();
   const { setView, setActiveTab, setSelectedChapterId } = useUIStore();
   const { generalPrefs } = useSettingsStore();
   const locale = generalPrefs.interfaceLocale;
+  const cloudLibraryOnly = isCloudMode();
 
   const [wordCounts, setWordCounts] = useState<Record<string, number>>({});
   const [showNewModal, setShowNewModal] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<{ id: string; title: string } | null>(null);
+  const [cloudMessage, setCloudMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    loadAllBooks();
-  }, []);
+    void loadAllBooks().catch((error) => {
+      setCloudMessage(t('cloud.libraryLoadFailed', { message: error instanceof Error ? error.message : String(error) }, locale));
+    });
+  }, [loadAllBooks, locale]);
 
   // Compute word counts for each book
   useEffect(() => {
-    if (books.length === 0) return;
+    if (cloudLibraryOnly || books.length === 0) return;
     (async () => {
       const counts: Record<string, number> = {};
       for (const book of books) {
@@ -37,9 +42,13 @@ export function HomePage() {
       }
       setWordCounts(counts);
     })();
-  }, [books]);
+  }, [books, cloudLibraryOnly]);
 
   const handleOpen = async (bookId: string) => {
+    if (cloudLibraryOnly) {
+      setCloudMessage(t('cloud.libraryOnlyNotice', undefined, locale));
+      return;
+    }
     await loadProject(bookId);
     await loadChapters(bookId);
     await loadCharacters(bookId);
@@ -58,6 +67,10 @@ export function HomePage() {
   const handleCreate = async (title: string, genre: string, style: string, writingLanguage: WritingLanguage) => {
     const id = await createProject({ title, genre, style, worldSetting: '', mainPlot: '', chapterOutline: '', writingLanguage });
     setShowNewModal(false);
+    if (cloudLibraryOnly) {
+      setCloudMessage(t('cloud.bookCreated', undefined, locale));
+      return;
+    }
     await loadChapters(id);
     await loadCharacters(id);
     // 新書一定沒章節，直接進大綱
@@ -68,14 +81,22 @@ export function HomePage() {
 
   const handleRenameConfirm = async () => {
     if (!renaming) return;
-    await updateProject(renaming.id, { title: renaming.title });
-    setRenaming(null);
+    try {
+      await updateProject(renaming.id, { title: renaming.title });
+      setRenaming(null);
+    } catch (error) {
+      setCloudMessage(t('cloud.libraryWriteFailed', { message: error instanceof Error ? error.message : String(error) }, locale));
+    }
   };
 
   const handleDeleteConfirm = async () => {
     if (!confirmDelete) return;
-    await deleteProject(confirmDelete.id);
-    setConfirmDelete(null);
+    try {
+      await deleteProject(confirmDelete.id);
+      setConfirmDelete(null);
+    } catch (error) {
+      setCloudMessage(t('cloud.libraryWriteFailed', { message: error instanceof Error ? error.message : String(error) }, locale));
+    }
   };
 
   return (
@@ -87,6 +108,13 @@ export function HomePage() {
           {t('home.newBook', undefined, locale)}
         </Button>
       </div>
+
+      {cloudLibraryOnly && (
+        <div className="cloud-library-banner" role="status">
+          <strong>{t('cloud.libraryBetaTitle', undefined, locale)}</strong>
+          <span>{cloudMessage ?? t('cloud.libraryOnlyNotice', undefined, locale)}</span>
+        </div>
+      )}
 
       {/* Book grid */}
       {books.length === 0 ? (
