@@ -1,6 +1,6 @@
 # 雲端 Web 版開發訪談與接續紀錄
 
-更新：2026-09-11。狀態：grill-with-docs Q1–Q23 已回答，產品決策已收斂，等待使用者對整體共同理解作最後確認；不是已完成 spec，尚未進入 to-spec／to-tickets／implement。
+更新：2026-09-11。狀態：grill-with-docs Q1–Q23 已回答，使用者已接續呼叫 to-spec 與 to-tickets。to-spec 停在驗證邊界確認、尚未發布；目前依 to-tickets 直接從對話拆票，提案待批准，尚未實作。
 
 ## 已確認範圍
 
@@ -33,7 +33,7 @@
 ## 訪談結論與外部前提
 
 - Q21 已確認每日健康檢查納入；Q22 已接受手動 JSON 備份與提醒、自動備份列入 TODO；Q23 已接受設定匯出不含 Key、搬移後重新輸入。
-- 無待回答的產品分支；下一個訪談動作是整體共同理解確認，不重開已定案問題。
+- 無待回答的產品分支；使用者已指示進入後續 skills，不重開已定案問題。
 - 實際 Google 帳號與額外 provider 主機名單在設定階段提供，不影響目前規格訪談。
 - Vercel／Supabase 專案、Google OAuth Client、回呼網址與環境機密尚未建立或驗證；不將現有本機運作當成雲端環境已備妥。
 - to-spec 階段需依其規則確認驗證邊界，並補足缺失的 tracker／triage 指引；這是後續流程前提，不是新的產品需求。
@@ -66,8 +66,8 @@
 
 ## 接續方式
 
-1. 提供已收斂的整體範圍摘要，取得共同理解確認。
-2. 依使用者指定的 to-spec → to-tickets → implement 流程，沿用本文件與 ADR，不重新訪談已確認決策。
+1. 審閱 `specs/cloud-web-ticket-plan.md` 的拆票粒度、阻擋依賴與驗證邊界；依 to-tickets 規則待批准後才發布。
+2. 目前以已確認對話為 tickets 來源，不宣稱有已發布 parent spec。GitHub 專案 newesp/novel-generator 與 ready-for-agent 標籤已唯讀驗證可用，當時沒有開放 Issues。
 3. 各 ticket 保留狀態、commit、驗證證據、外部設定與未完成項目；目前只有文件決策，沒有登入、雲端保存、部署或真實整合驗證。
 
 相關決策：`docs/adr/0002-online-cloud-library-with-manual-local-transfer.md`、`docs/adr/0003-client-held-provider-credentials.md`。
