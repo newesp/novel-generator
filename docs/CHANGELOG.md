@@ -1,5 +1,14 @@
 # 開發日誌
 
+## 2026-09-12 - 驗證 production Google 登入
+
+- 確認 Supabase Google Provider、OAuth callback、production Site URL 與 allowlist Before User Created hook 已啟用。
+- 從 production 網站完成指定帳號的 Google OAuth，成功通過 allowlist 並載入雲端書庫。
+
+**Verification**
+- `https://novel-generator-88.vercel.app/` 登入後顯示使用者帳號與空書庫，瀏覽器 console 無 warning 或 error。
+- 跨瀏覽器、兩帳號 RLS 與書本 CRUD 尚待驗證。
+
 ## 2026-09-12 - 修正 Vercel 部署封包與 LLM Proxy 載入
 
 - 新增 `.vercelignore`，排除 Tauri build artifacts、既有輸出與本機暫存；部署封包由約 6.0 GB 降至 3.7 MB。

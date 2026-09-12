@@ -1,6 +1,6 @@
 # 雲端 Web 版 tickets 拆分提案
 
-狀態：使用者已透過 `implement` 指示開始實作；尚未發布 GitHub Issues。票 1 程式切片已完成，仍待實際 Supabase／Google OAuth／Vercel 環境驗證。來源：已確認的 Q1–Q23 對話與雲端 Web 訪談紀錄，沒有已發布的 parent spec issue。
+狀態：使用者已透過 `implement` 指示開始實作；尚未發布 GitHub Issues。票 1 已完成 production 部署與單一 allowlist 帳號的 Google OAuth／雲端書庫讀取驗證，仍待跨瀏覽器、兩帳號 RLS 與書本 CRUD 驗證。來源：已確認的 Q1–Q23 對話與雲端 Web 訪談紀錄，沒有已發布的 parent spec issue。
 
 ## 共通約束
 
@@ -15,7 +15,7 @@
 ## 拆分與驗收重點
 
 1. **指定 Google 帳號登入與雲端書庫**
-   - 進度：程式與 migration 已完成；StorageAdapter seam 測試及 `tsc -b` 通過。外部專案尚未設定，故真實登入、跨瀏覽器與兩帳號 RLS 驗證仍待執行。
+   - 進度：程式與 migration 已完成；production Vercel、Supabase Google Provider、Site URL、allowlist Before User Created hook 均已設定。指定帳號已完成真實 Google OAuth，成功載入空雲端書庫且前端無 console error；跨瀏覽器、兩帳號 RLS 與書本 CRUD 仍待驗證。
    - Blocked by：無。
    - 交付：在 Vercel 測試網址登入，建立、列出、修改與刪除自己的書本基本資料，換瀏覽器登入可讀回。
    - 驗收：名單外帳號／匿名使用者不能讀寫；兩帳號不能交叉讀寫；登出／切換帳號清理狀態與過期非同步回應；保留不可變創作語言；未完成工作區明確限制使用。所需 Supabase／OAuth 設定在此票建立並驗證。
