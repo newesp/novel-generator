@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
-import { buildProviderTarget, parseAllowedHosts, type CloudProxyProvider } from '../src/lib/cloud/proxy-policy';
+import { buildProviderTarget, parseAllowedHosts, type CloudProxyProvider } from '../src/lib/cloud/proxy-policy.js';
 
 const MAX_REQUEST_BYTES = 16 * 1024;
 const MAX_RESPONSE_BYTES = 1024 * 1024;

@@ -1,5 +1,14 @@
 # 開發日誌
 
+## 2026-09-12 - 修正 Vercel 部署封包與 LLM Proxy 載入
+
+- 新增 `.vercelignore`，排除 Tauri build artifacts、既有輸出與本機暫存；部署封包由約 6.0 GB 降至 3.7 MB。
+- 為 LLM Proxy 的 Node ESM 相對匯入補上 `.js` 副檔名，避免 Vercel Function 啟動時發生 `FUNCTION_INVOCATION_FAILED`。
+
+**Verification**
+- `npx vercel@59.16.0 deploy --dry --json` 顯示 385 files、3,685,414 bytes。
+- `npx tsc -b` 通過。
+
 ## 2026-09-12 - 修正雲端基礎 review 缺口
 
 - 以資料庫 trigger 與 client mapping 雙重禁止修改書本創作語言；加入 auth session revision，避免舊的 allowlist 回應在登出或切換帳號後重新放行 UI。
