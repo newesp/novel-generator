@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Archive, Search, Settings, Upload } from 'lucide-react';
+import { ArrowLeft, Archive, Download, Search, Settings, Upload } from 'lucide-react';
 import { useProjectStore } from '../stores/projectStore';
 import { useUIStore } from '../stores/uiStore';
 import { useSettingsStore, type InlineEditContextMode, type AIPromptPrefs } from '../stores/settingsStore';
@@ -121,6 +121,7 @@ export function Toolbar({ variant = 'classic' }: ToolbarProps) {
   const [showExportModal, setShowExportModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showCloudSettingsModal, setShowCloudSettingsModal] = useState(false);
+  const [showCloudTransferNotice, setShowCloudTransferNotice] = useState(false);
   const [activePrefsTab, setActivePrefsTab] = useState<PrefsTab>('general');
   const [draftGeneral, setDraftGeneral] = useState<GeneralPrefs>(generalPrefs);
   const [draftProfiles, setDraftProfiles] = useState<LLMProfile[]>(llmProfiles);
@@ -384,15 +385,33 @@ export function Toolbar({ variant = 'classic' }: ToolbarProps) {
           </>
         )}
         {cloudLibraryOnly && (
-          <Button variant="secondary" onClick={() => setShowCloudSettingsModal(true)}>
-            {variant === 'workspace' && <Settings size={15} />}
-            {variant === 'workspace' ? t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale) : `⚙️ ${t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale)}`}
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => setShowCloudTransferNotice(true)}>
+              {variant === 'workspace' && <Download size={15} />}
+              {t('cloud.transferButton', undefined, generalPrefs.interfaceLocale)}
+            </Button>
+            <Button variant="secondary" onClick={() => setShowCloudSettingsModal(true)}>
+              {variant === 'workspace' && <Settings size={15} />}
+              {variant === 'workspace' ? t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale) : `⚙️ ${t('toolbar.settingsShort', undefined, generalPrefs.interfaceLocale)}`}
+            </Button>
+          </>
         )}
       </div>
 
       <BackupModal open={showBackupModal} onClose={() => setShowBackupModal(false)} />
       <CloudLLMSettingsModal open={showCloudSettingsModal} onClose={() => setShowCloudSettingsModal(false)} />
+      <Modal
+        open={showCloudTransferNotice}
+        onClose={() => setShowCloudTransferNotice(false)}
+        title={t('cloud.transferTitle', undefined, generalPrefs.interfaceLocale)}
+        width={440}
+        footer={<Button variant="secondary" onClick={() => setShowCloudTransferNotice(false)}>{t('common.close', undefined, generalPrefs.interfaceLocale)}</Button>}
+      >
+        <div className="cloud-transfer-notice">
+          <strong>{t('cloud.transferPendingTitle', undefined, generalPrefs.interfaceLocale)}</strong>
+          <p>{t('cloud.transferPendingDescription', undefined, generalPrefs.interfaceLocale)}</p>
+        </div>
+      </Modal>
       <GlobalSearchModal open={showSearchModal} onClose={() => setShowSearchModal(false)} />
       {project && (
         <BookExportModal

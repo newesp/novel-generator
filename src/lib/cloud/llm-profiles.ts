@@ -1,6 +1,7 @@
 import type { LLMProvider } from '../../types';
 import { cloudClient } from './client';
 import { getSessionKey } from './session-key-vault';
+import { normalizeProviderBaseUrl } from './proxy-policy';
 
 export interface CloudLLMProfile {
   id: string;
@@ -34,7 +35,7 @@ function toProfile(row: ProfileRow): CloudLLMProfile {
     id: row.id,
     name: row.name,
     provider: row.provider,
-    baseUrl: row.base_url,
+    baseUrl: normalizeProviderBaseUrl(row.provider, row.base_url),
     model: row.model,
     temperature: row.temperature,
     maxTokens: row.max_tokens,

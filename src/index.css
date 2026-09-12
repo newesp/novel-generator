@@ -1928,15 +1928,47 @@ input:focus, select:focus, textarea:focus {
 .cloud-library-banner strong { flex: 0 0 auto; color: var(--text-primary); }
 
 .cloud-profile-form { display: flex; flex-direction: column; gap: 12px; }
+.cloud-profile-manager {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-secondary);
+}
 .cloud-profile-selector { display: flex; gap: 8px; align-items: center; }
-.cloud-profile-selector select { flex: 1; }
+.cloud-profile-selector select { flex: 1; min-width: 0; }
+.cloud-profile-manager-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.cloud-profile-status {
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.cloud-profile-status.saved { color: var(--success, #22c55e); }
+.cloud-profile-status.draft { color: var(--warning, #f59e0b); }
 .cloud-key-note { margin: -4px 0 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.5; }
-.cloud-profile-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.cloud-profile-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .cloud-key-lock { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; }
+.cloud-key-lock-heading { display: flex; align-items: center; gap: 6px; }
+.cloud-key-lock-heading strong { color: var(--text-primary); font-size: 13px; }
+.cloud-help-icon { display: inline-flex; color: var(--text-tertiary); cursor: help; }
 .cloud-profile-ok { color: var(--success, #22c55e); font-size: 13px; }
+.cloud-transfer-notice { display: grid; gap: 8px; }
+.cloud-transfer-notice strong { color: var(--text-primary); font-size: 14px; }
+.cloud-transfer-notice p { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.65; }
 
 @media (max-width: 640px) {
   .cloud-library-banner { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .cloud-profile-manager-footer { align-items: flex-start; flex-direction: column; }
+  .cloud-profile-actions { justify-content: stretch; }
+  .cloud-profile-actions button { flex: 1 1 auto; justify-content: center; }
 }
 .comic-panel-video-clip-audio-controls {
   display: grid;

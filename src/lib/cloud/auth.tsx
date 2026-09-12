@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { User } from '@supabase/supabase-js';
 import { cloudClient } from './client';
 import { clearSessionKeys } from './session-key-vault';
+import { canReuseAllowedSession } from './auth-session-policy';
 
 type CloudAuthStatus = 'loading' | 'signed-out' | 'allowed' | 'denied' | 'error';
 
@@ -32,6 +33,7 @@ export function CloudAuthProvider({ children }: { children: ReactNode }) {
     if (!client) return;
     let current = true;
     let sessionRevision = 0;
+    let allowedUserId: string | null = null;
 
     const applySession = async (nextUser: User | null) => {
       const revision = ++sessionRevision;
@@ -39,14 +41,20 @@ export function CloudAuthProvider({ children }: { children: ReactNode }) {
       setUser(nextUser);
       setError(null);
       if (!nextUser) {
+        allowedUserId = null;
         clearSessionKeys();
         setStatus('signed-out');
+        return;
+      }
+      if (canReuseAllowedSession(allowedUserId, nextUser.id)) {
+        setStatus('allowed');
         return;
       }
       setStatus('loading');
       try {
         const allowed = await isAllowed();
         if (!current || revision !== sessionRevision) return;
+        allowedUserId = allowed ? nextUser.id : null;
         setStatus(allowed ? 'allowed' : 'denied');
         if (!allowed) {
           clearSessionKeys();

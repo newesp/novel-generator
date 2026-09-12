@@ -19,6 +19,18 @@ describe('cloud LLM proxy policy', () => {
       .toBe('https://api.x.ai/v1/chat/completions');
   });
 
+  it('repairs a saved Gemini OpenAI-compatibility base URL before using the native API', () => {
+    const providerHosts = parseAllowedHosts('generativelanguage.googleapis.com');
+    expect(buildProviderTarget(
+      'google',
+      'https://generativelanguage.googleapis.com/v1beta/openai/',
+      'gemini-3.5-flash-lite',
+      providerHosts,
+    ).toString()).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+    );
+  });
+
   it.each([
     'http://api.openai.com/v1',
     'https://localhost/v1',

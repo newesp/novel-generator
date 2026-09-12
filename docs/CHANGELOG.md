@@ -1,5 +1,16 @@
 # 開發日誌
 
+## 2026-09-12 - 修正雲端 LLM 設定體驗
+
+- 同一已核准帳號在視窗 focus 或 token refresh 時沿用 allowlist 結果，避免整頁短暫切回登入 loading；LLM Modal 也只在使用者 ID 改變時重載。
+- 自動將既有 Gemini `/v1beta/openai/` Base URL 修正為原生 `/v1beta` 後呼叫 `models/...:generateContent`，解決連線測試 404。
+- 設定檔管理加入已儲存／未儲存狀態，未儲存草稿不能再重複建立；主要動作改為「只儲存設定」與「儲存並測試連線」。
+- 本機加密區補上可見說明與說明圖示；雲端工具列顯示資料匯入／匯出入口及目前完整文字搬移尚未開放的範圍。
+
+**Verification**
+- `npm exec vitest run -- src/lib/cloud/auth-session-policy.test.ts src/lib/cloud/proxy-policy.test.ts src/lib/language-policy/policy.test.ts` 通過（21 tests）。
+- `npx tsc -b` 通過。
+
 ## 2026-09-12 - 驗證 production Google 登入
 
 - 確認 Supabase Google Provider、OAuth callback、production Site URL 與 allowlist Before User Created hook 已啟用。

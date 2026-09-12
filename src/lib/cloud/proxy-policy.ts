@@ -7,6 +7,23 @@ const DEFAULT_ALLOWED_HOSTS = [
 
 export type CloudProxyProvider = 'custom' | 'google' | 'grok' | 'anthropic';
 
+export function normalizeProviderBaseUrl(provider: CloudProxyProvider, baseUrl: string): string {
+  if (provider !== 'google') return baseUrl;
+  try {
+    const target = new URL(baseUrl);
+    if (
+      target.hostname.toLowerCase() === 'generativelanguage.googleapis.com'
+      && /^\/v1(?:beta)?\/openai\/?$/.test(target.pathname)
+    ) {
+      target.pathname = target.pathname.replace(/\/openai\/?$/, '');
+      return target.toString().replace(/\/$/, '');
+    }
+  } catch {
+    // buildProviderTarget reports the canonical invalid URL error below.
+  }
+  return baseUrl;
+}
+
 export function parseAllowedHosts(raw?: string): ReadonlySet<string> {
   const hosts = (raw?.split(',') ?? DEFAULT_ALLOWED_HOSTS)
     .map((host) => host.trim().toLowerCase())
@@ -22,7 +39,7 @@ export function buildProviderTarget(
 ): URL {
   let target: URL;
   try {
-    target = new URL(baseUrl);
+    target = new URL(normalizeProviderBaseUrl(provider, baseUrl));
   } catch {
     throw new Error('Invalid provider base URL.');
   }
