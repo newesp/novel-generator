@@ -10,6 +10,8 @@
 **Verification**
 - `npm exec vitest run -- src/lib/cloud/auth-session-policy.test.ts src/lib/cloud/proxy-policy.test.ts src/lib/language-policy/policy.test.ts` 通過（21 tests）。
 - `npx tsc -b` 通過。
+- production modal 在切至另一頁再返回後保留開啟狀態與捲動位置；Gemini 舊 Base URL 顯示為修正後的 `/v1beta`。
+- production 以目前桌面視窗檢查設定檔上下區與資料搬移提示，未見裁切、重疊或 console warning／error；真實 Gemini Key 連線待使用者重測。
 
 ## 2026-09-12 - 驗證 production Google 登入
 
