@@ -106,6 +106,7 @@ export function CloudAuthProvider({ children }: { children: ReactNode }) {
   return <CloudAuthContext.Provider value={value}>{children}</CloudAuthContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCloudAuth(): CloudAuthValue {
   const value = useContext(CloudAuthContext);
   if (!value) throw new Error('useCloudAuth must be used within CloudAuthProvider');
