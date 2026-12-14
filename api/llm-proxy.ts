@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
 import { buildProviderTarget, parseAllowedHosts, type CloudProxyProvider } from '../src/lib/cloud/proxy-policy.js';
+import { providerErrorMessage } from '../src/lib/cloud/provider-error.js';
 
 const MAX_REQUEST_BYTES = 16 * 1024;
 const MAX_RESPONSE_BYTES = 1024 * 1024;
@@ -137,7 +138,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return reject(res, 502, 'Provider redirects are not allowed.');
     }
     const bytes = await readLimitedBody(upstream);
-    if (!upstream.ok) return reject(res, 502, `Provider rejected the connection (${upstream.status}).`);
+    if (!upstream.ok) return reject(res, 502, providerErrorMessage(upstream.status, new TextDecoder().decode(bytes)));
     const payload = JSON.parse(new TextDecoder().decode(bytes)) as {
       choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
       candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }>;

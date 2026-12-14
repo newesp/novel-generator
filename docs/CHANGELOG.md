@@ -1,5 +1,11 @@
 # 開發日誌
 
+## 2026-09-12 - 定位 Gemini 400 無效憑證
+
+- LLM Proxy 將供應商錯誤分類成固定說明，不回傳任意 upstream 原文或憑證；涵蓋無效 Key、封鎖 Key、地區、帳單與參數問題。
+- 使用現有 production Gemini 設定重測，確認 400 回應屬於無效 API Key；尚待使用者在網站輸入有效 Key 後驗證成功連線。
+- `npx tsc -b` 與 Vercel production build 通過。
+
 ## 2026-09-12 - 修正雲端 LLM 設定體驗
 
 - 同一已核准帳號在視窗 focus 或 token refresh 時沿用 allowlist 結果，避免整頁短暫切回登入 loading；LLM Modal 也只在使用者 ID 改變時重載。
