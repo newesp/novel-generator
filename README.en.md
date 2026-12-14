@@ -143,7 +143,7 @@ See [specs/roadmap.md](specs/roadmap.md) for the detailed status.
 
 ## License
 
-This project is licensed under the GNU Affero General Public License v3.0 only (SPDX: `AGPL-3.0-only`). See [LICENSE](LICENSE) for the license summary.
+This project is licensed under the MIT License (SPDX: `MIT`). See [LICENSE](LICENSE) for the full license text.
 
 ---
 

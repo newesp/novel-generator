@@ -141,7 +141,7 @@ GitHub Actions 使用 `.github/workflows/ci-cd.yml`：
 
 ## 授權
 
-本專案採用 GNU Affero General Public License v3.0 only（SPDX：`AGPL-3.0-only`）。完整授權摘要見 [LICENSE](LICENSE)。
+本專案採用 MIT License（SPDX：`MIT`）。完整授權條文見 [LICENSE](LICENSE)。
 
 ---
 
